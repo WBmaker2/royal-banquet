@@ -11,6 +11,7 @@ var _note := ""
 var _reduced_motion := false
 
 var _rows: VBoxContainer
+var _subtitle: Label
 var _note_label: Label
 var _ring: PulseRing
 
@@ -72,9 +73,9 @@ func _build() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
 
-	var subtitle := UI.label("4인분 기준", 18, Color(UI.INK, 0.72), false)
-	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(subtitle)
+	_subtitle = UI.label("4인분 기준", 18, Color(UI.INK, 0.72), false)
+	_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(_subtitle)
 
 	var divider := ColorRect.new()
 	divider.color = Color(UI.GOLD_DARK, 0.65)
@@ -137,6 +138,8 @@ func _rebuild() -> void:
 		row.add_child(amount)
 		_rows.add_child(row)
 
+	if _subtitle != null:
+		_subtitle.text = "%d인분 기준" % _recipe.base_servings
 	_note_label.text = _note
 	_note_label.custom_minimum_size = Vector2(300, UI.s(48))
 	_note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

@@ -1,8 +1,9 @@
 extends Control
 
-## 왕의 만찬 — one polished banquet: three waves, one ratio, no quiz gates.
-## The player reads the 4-serving recipe, scales it to the guest count, and
-## plates the food. Every failure names the cause through the food itself.
+## 왕의 만찬 — one long banquet: eight courses, varied base recipes and
+## ratios, no quiz gates. The player reads the base-serving recipe, scales it
+## to the guest count, and plates the food. Every failure names the cause
+## through the food itself.
 
 const TITLE_SCENE := "res://scenes/title.tscn"
 const WAVE_TIME := 110.0
@@ -36,6 +37,7 @@ var _submit: TextureButton
 var _submit_ring: PulseRing
 var _submit_label: Label
 var _guest_label: Label
+var _guest_sub: Label
 var _wave_label: Label
 var _wave_sub: Label
 var _total_label: Label
@@ -414,11 +416,11 @@ func _build_sidebar() -> void:
 	_guest_label.size = Vector2(348, 32)
 	_guest_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	guest_panel.add_child(_guest_label)
-	var guest_sub := UI.label("조리법은 4인분 기준", 14, Color(0.9, 0.84, 0.72), false)
-	guest_sub.position = Vector2(18, 40)
-	guest_sub.size = Vector2(348, 20)
-	guest_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	guest_panel.add_child(guest_sub)
+	_guest_sub = UI.label("조리법은 4인분 기준", 14, Color(0.9, 0.84, 0.72), false)
+	_guest_sub.position = Vector2(18, 40)
+	_guest_sub.size = Vector2(348, 20)
+	_guest_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	guest_panel.add_child(_guest_sub)
 
 	_total_label = UI.label("접시 위: 0개", 20, UI.CREAM, false)
 	_total_label.position = Vector2(8, 482)
@@ -599,8 +601,9 @@ func _start_wave(index: int, keep_attempts: bool = false) -> void:
 	_feedback.hide_now()
 	_feedback.show_message(str(wave["intro"]), "neutral")
 	_wave_label.text = str(wave["title"])
-	_wave_sub.text = "손님 %d명 · 4인분 기준" % int(wave["guests"])
+	_wave_sub.text = "손님 %d명 · %d인분 기준" % [int(wave["guests"]), int(wave["base"])]
 	_guest_label.text = "손님 %d명" % int(wave["guests"])
+	_guest_sub.text = "조리법은 %d인분 기준" % int(wave["base"])
 	_total_label.text = "접시 위: 0개"
 	_stars_label.text = "이번 상  ☆☆☆"
 	_hint_button.text = "힌트 보기"
@@ -761,10 +764,14 @@ func _show_hint() -> void:
 		tween.tween_interval(2.6)
 		tween.tween_callback(func(): _recipe_card.highlight(false))
 	elif _hints == 2:
-		var multiplier := int(wave["guests"]) / int(wave["base"])
+		var base := int(wave["base"])
+		var multiplier := int(wave["guests"]) / base
+		var first_name := str(_recipe.names[0])
 		var first: int = _recipe.parts[0]
 		_feedback.show_message(
-			"빵부터 세어 볼까요? 4인분에 %d개니까, %d배면 %d개예요." % [first, multiplier, first * multiplier],
+			"%s %d개를 %d배 하면 %d개예요. %d인분 기준이에요." % [
+				first_name, first, multiplier, first * multiplier, base
+			],
 			"neutral"
 		)
 		_platters[0].set_highlight(true)
@@ -828,21 +835,25 @@ func _show_result() -> void:
 	var total := 0
 	for stars in _wave_stars:
 		total += stars
+	var max_stars := BanquetData.max_stars()
 	GameState.record_result(total)
 	_result.visible = true
 	_result.move_to_front()
-	if total == 9:
+	if total >= max_stars:
 		_result_title.text = "완벽한 만찬!"
-	elif total >= 6:
+	elif total >= int(ceil(float(max_stars) * 2.0 / 3.0)):
 		_result_title.text = "훌륭한 만찬!"
 	else:
 		_result_title.text = "따뜻한 만찬"
-	_result_stars.text = "%s%s" % ["★".repeat(total), "☆".repeat(max(0, 9 - total))]
-	_result_stats.text = "별  %d / 9\n\n첫 시도 성공  %d / 3\n힌트  %d번\n최고 기록  %d / 9" % [
+	_result_stars.text = "★ %d / %d" % [total, max_stars]
+	_result_stats.text = "별  %d / %d\n\n첫 시도 성공  %d / %d\n힌트  %d번\n최고 기록  %d / %d" % [
 		total,
+		max_stars,
 		_count_first_try_clears(),
+		_waves.size(),
 		_total_hints,
 		GameState.best_stars,
+		max_stars,
 	]
 	Audio.play_sfx("bell")
 	_confetti.restart()

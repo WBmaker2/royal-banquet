@@ -280,7 +280,7 @@ func _add_title() -> void:
 	subtitle.size = Vector2(800, 40)
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(subtitle)
-	var hint := UI.label("4인분 조리법을 손님 수에 맞게 늘려요", 17, Color(0.96, 0.9, 0.8), false)
+	var hint := UI.label("여덟 개의 상, 조리법을 손님 수에 맞게 늘려요", 17, Color(0.96, 0.9, 0.8), false)
 	hint.position = Vector2(240, 320)
 	hint.size = Vector2(800, 28)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -333,7 +333,7 @@ func _refresh_best() -> void:
 		_best_label.text = "첫 만찬을 차려 보세요"
 		_best_label.add_theme_color_override("font_color", Color(0.96, 0.9, 0.8))
 	else:
-		_best_label.text = "최고 기록  ★ %d / 9" % GameState.best_stars
+		_best_label.text = "최고 기록  ★ %d / %d" % [GameState.best_stars, BanquetData.max_stars()]
 		_best_label.add_theme_color_override("font_color", UI.GOLD_LIGHT)
 
 
@@ -349,7 +349,7 @@ func _add_footer() -> void:
 	credit.size = Vector2(520, 20)
 	add_child(credit)
 
-	var version := UI.label("v0.1  교육용 프로토타입", 13, UI.MUTED, false)
+	var version := UI.label("v0.2  여덟 상 만찬", 13, UI.MUTED, false)
 	version.position = Vector2(862, 692)
 	version.size = Vector2(400, 20)
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
